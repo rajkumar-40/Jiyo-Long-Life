@@ -18,7 +18,14 @@ This repository contains the full app source for the Jiyo Long Life experience, 
 
 ## Deploy to GitHub Pages
 
-1. Push this repository to GitHub.
-2. In the repository settings, add a repository secret named `GEMINI_API_KEY`.
-3. Enable GitHub Pages in the repository settings and choose the GitHub Actions deployment source.
-4. The workflow in [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) will build and publish the app automatically on every push to `main`.
+The current Pages configuration publishes the `main` branch root. After changing the app, run `npm run build`, then copy the built entry point and assets into the published root:
+
+```sh
+cp dist/index.html index.html
+mkdir -p assets
+cp -R dist/assets/. assets/
+```
+
+Commit those generated files with the app changes. The root entry loads the built app instead of raw TypeScript. The workflow in [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml) also builds and deploys the same artifact.
+
+The workflow reads the optional `GEMINI_API_KEY` repository secret for AI-generated guidance. Without it, the dashboard uses built-in general wellness guidance.

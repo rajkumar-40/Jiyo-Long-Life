@@ -3,13 +3,35 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 
-const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 'Jiyo-Long-Life';
-
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
   return {
-    base: process.env.GITHUB_ACTIONS ? `/${repoName}/` : '/',
-    plugins: [react(), tailwindcss()],
+    base: './',
+    plugins: [
+      react(),
+      tailwindcss(),
+      {
+        name: 'emit-root-index',
+        enforce: 'post',
+        generateBundle(_options, bundle) {
+          const appHtml = bundle['app.html'];
+          if (appHtml?.type === 'asset') {
+            this.emitFile({
+              type: 'asset',
+              fileName: 'index.html',
+              source: appHtml.source,
+            });
+          }
+        },
+      },
+    ],
+    build: {
+      rollupOptions: {
+        input: {
+          'index.html': path.resolve(__dirname, 'app.html'),
+        },
+      },
+    },
     define: {
       'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY ?? process.env.GEMINI_API_KEY ?? ''),
     },
